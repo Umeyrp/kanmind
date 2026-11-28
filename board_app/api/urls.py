@@ -1,5 +1,6 @@
 from django.urls import path
+from .views import BoardListView
 
 urlpatterns = [
-    # path("<int:board_id>"),
+    path("", BoardListView.as_view()),
 ]

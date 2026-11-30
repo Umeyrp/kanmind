@@ -1,10 +1,16 @@
-from rest_framework.generics import ListCreateAPIView
+from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from board_app.models import Board
-from .serializers import BoardListSerializer
+from task_app.models import Task
+from .serializers import (
+    BoardListSerializer,
+    BoardDetailSerializer,
+    BoardUpdateSerializer,
+)
 from django.db.models import Count, Q
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework import status
 from rest_framework.response import Response
+from .permissions import IsOwnerOrMember
 
 
 class BoardListView(ListCreateAPIView):
@@ -47,3 +53,13 @@ class BoardListView(ListCreateAPIView):
 
         output_serializer = self.get_serializer(board)
         return Response(output_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class BoardDetailView(RetrieveUpdateDestroyAPIView):
+    queryset = Board.objects.all()
+    permission_classes = [IsAuthenticated, IsOwnerOrMember]
+
+    def get_serializer_class(self):
+        if self.request.method == "GET":
+            return BoardDetailSerializer
+        return BoardUpdateSerializer

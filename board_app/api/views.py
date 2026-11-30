@@ -13,10 +13,12 @@ from rest_framework.response import Response
 from .permissions import IsOwnerOrMember
 
 
+# Liste alle Boards wenn Eingeloggt und wenn User der Owner oder Member ist
 class BoardListView(ListCreateAPIView):
     serializer_class = BoardListSerializer
     permission_classes = [IsAuthenticated]
 
+    # GET erweitert das board um weitere felder und filtert nach owner oder member für eingeloggten user
     def get_queryset(self):
         user = self.request.user
 
@@ -35,6 +37,7 @@ class BoardListView(ListCreateAPIView):
             .distinct()
         )
 
+    # POST erweitert das board um weitere felder für den Response nachdem es gespeichert wird
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)

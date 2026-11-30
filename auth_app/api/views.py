@@ -1,12 +1,15 @@
 from rest_framework.generics import CreateAPIView
+from rest_framework.views import APIView
 from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework import status
 from django.contrib.auth import get_user_model
 from rest_framework.authtoken.views import ObtainAuthToken
-
 from .serializers import RegistrationSerializer, LoginSerializer
+from auth_app.api.serializers import UserShortSerializer
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
 
 User = get_user_model()
 
@@ -51,3 +54,21 @@ class RegistrationView(CreateAPIView):
             },
             status=status.HTTP_201_CREATED,
         )
+
+
+class EmailCheckView(APIView):
+    def get(self, request, email):
+
+        try:
+            validate_email(email)
+        except ValidationError:
+            return Response({}, status=400)
+
+        user = (
+            User.objects.filter(email=email).values("id", "email", "fullname").first()
+        )
+
+        if not user:
+            return Response({}, status=404)
+
+        return Response(user)

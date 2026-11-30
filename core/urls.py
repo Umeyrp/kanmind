@@ -24,5 +24,5 @@ urlpatterns = [
     path("api/auth/", include("auth_app.api.urls")),
     path("api/boards/", include("board_app.api.urls")),
     path("api/tasks/", include("task_app.api.urls")),
-    path("api/email-check/<str:email>/", EmailCheckView.as_view()),
+    path("api/email-check/", EmailCheckView.as_view()),
 ]

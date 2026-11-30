@@ -57,7 +57,9 @@ class RegistrationView(CreateAPIView):
 
 
 class EmailCheckView(APIView):
-    def get(self, request, email):
+    def get(self, request):
+
+        email = self.request.query_params.get("email")
 
         try:
             validate_email(email)

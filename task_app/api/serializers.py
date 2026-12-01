@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from board_app.api.serializers import UserShortSerializer
-from task_app.models import Task
+from task_app.models import Task, Comment
 from board_app.models import Board
 from rest_framework.exceptions import PermissionDenied
 
@@ -148,3 +148,11 @@ class TaskUpdateSerializer(TaskSerializer):
             "reviewer",
             "due_date",
         ]
+
+
+class CommentSerializer(serializers.ModelSerializer):
+    author = serializers.CharField(source="author.fullname", read_only=True)
+
+    class Meta:
+        model = Comment
+        fields = ["id", "created_at", "author", "content"]

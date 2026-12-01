@@ -1,14 +1,21 @@
-from rest_framework.generics import CreateAPIView, ListAPIView
+from rest_framework.generics import (
+    CreateAPIView,
+    ListAPIView,
+    ListCreateAPIView,
+    DestroyAPIView,
+)
 from rest_framework.permissions import IsAuthenticated
 from .serializers import (
     TaskCreateSerializer,
     TaskListSerializer,
     TaskUpdateSerializer,
+    CommentSerializer,
 )
-from task_app.models import Task
+from task_app.models import Task, Comment
 from rest_framework.generics import GenericAPIView
 from rest_framework.mixins import UpdateModelMixin, DestroyModelMixin
-from .permissions import IsTaskOwnerOrBoardOwner
+from .permissions import IsTaskOwnerOrBoardOwner, IsOwnerOrMember, IsCommentOwner
+from django.shortcuts import get_object_or_404
 
 
 class TaskCreateView(CreateAPIView):
@@ -42,3 +49,27 @@ class TaskUpdateDeleteView(UpdateModelMixin, DestroyModelMixin, GenericAPIView):
 
     def delete(self, request, *args, **kwargs):
         return self.destroy(request, *args, **kwargs)
+
+
+class CommentListView(ListCreateAPIView):
+    serializer_class = CommentSerializer
+    permission_classes = [IsAuthenticated, IsOwnerOrMember]
+
+    def get_queryset(self):
+        return Comment.objects.filter(task_id=self.kwargs["task_pk"]).order_by(
+            "created_at"
+        )
+
+    def perform_create(self, serializer):
+        task = get_object_or_404(Task, pk=self.kwargs["task_pk"])
+        serializer.save(author=self.request.user, task=task)
+
+
+class CommentDeleteView(DestroyAPIView):
+    serializer_class = CommentSerializer
+    permission_classes = [IsAuthenticated, IsOwnerOrMember, IsCommentOwner]
+
+    def get_queryset(self):
+        return Comment.objects.filter(
+            task_id=self.kwargs["task_pk"], pk=self.kwargs["pk"]
+        )

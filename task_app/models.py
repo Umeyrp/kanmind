@@ -49,4 +49,4 @@ class Comment(models.Model):
     content = models.TextField()
     task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="comments")
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    created_at = models.DateField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)

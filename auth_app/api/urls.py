@@ -1,3 +1,5 @@
+"""URL patterns for account registration and login endpoints."""
+
 from django.urls import path
 from .views import RegistrationView, LoginView
 

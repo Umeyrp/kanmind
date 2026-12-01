@@ -1,3 +1,5 @@
+"""URL patterns for tasks, task filters, and nested comments."""
+
 from django.urls import path
 from .views import (
     TaskCreateView,

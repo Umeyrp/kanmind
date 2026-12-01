@@ -1,6 +1,5 @@
-from django.contrib import admin
+"""Django admin registration for custom user accounts."""
 
-# Register your models here.
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from .models import CustomUser
@@ -8,6 +7,8 @@ from .models import CustomUser
 
 @admin.register(CustomUser)
 class CustomUserAdmin(UserAdmin):
+    """Display and manage email-based users in the Django admin site."""
+
     list_display = ("email", "fullname", "is_staff", "is_active")
     search_fields = ("email", "fullname")
     ordering = ("email",)

@@ -1,3 +1,5 @@
+"""Serializers for tasks, task assignment, and comments."""
+
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from board_app.api.serializers import UserShortSerializer
@@ -9,11 +11,13 @@ User = get_user_model()
 
 
 class TaskSerializer(serializers.ModelSerializer):
+    """Provide the common read representation shared by task endpoints."""
     assignee = UserShortSerializer(read_only=True)
     reviewer = UserShortSerializer(read_only=True)
     comments_count = serializers.SerializerMethodField()
 
     def get_comments_count(self, obj):
+        """Return the number of comments associated with a task."""
         return obj.comments.count()
 
     class Meta:
@@ -32,6 +36,7 @@ class TaskSerializer(serializers.ModelSerializer):
 
 
 class TaskCreateSerializer(TaskSerializer):
+    """Validate task creation against the selected board's membership."""
     board = serializers.PrimaryKeyRelatedField(queryset=Board.objects.all())
     assignee_id = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(),
@@ -49,6 +54,7 @@ class TaskCreateSerializer(TaskSerializer):
     )
 
     def validate(self, data):
+        """Ensure selected assignees and reviewers have board access."""
         board = data.get("board")
         user = self.context["request"].user
 
@@ -65,6 +71,7 @@ class TaskCreateSerializer(TaskSerializer):
         return data
 
     def is_board_member_or_owner(self, board, user):
+        """Return whether a user owns or is a member of a board."""
         return board.owner == user or board.members.filter(id=user.id).exists()
 
     class Meta(TaskSerializer.Meta):
@@ -85,6 +92,7 @@ class TaskCreateSerializer(TaskSerializer):
 
 
 class TaskListSerializer(TaskSerializer):
+    """Include the board identifier when serializing task list entries."""
     board = serializers.PrimaryKeyRelatedField(queryset=Board.objects.all())
 
     class Meta(TaskSerializer.Meta):
@@ -104,6 +112,7 @@ class TaskListSerializer(TaskSerializer):
 
 
 class TaskUpdateSerializer(TaskSerializer):
+    """Validate permitted assignee and reviewer changes on an existing task."""
     assignee_id = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(),
         source="assignee",
@@ -120,6 +129,7 @@ class TaskUpdateSerializer(TaskSerializer):
     )
 
     def validate(self, data):
+        """Require selected assignees and reviewers to belong to the board."""
         board = self.instance.board
 
         for field in ("assignee", "reviewer"):
@@ -132,6 +142,7 @@ class TaskUpdateSerializer(TaskSerializer):
         return data
 
     def is_board_member_or_owner(self, board, user):
+        """Return whether a user owns or is a member of a board."""
         return board.owner == user or board.members.filter(id=user.id).exists()
 
     class Meta(TaskSerializer.Meta):
@@ -151,6 +162,7 @@ class TaskUpdateSerializer(TaskSerializer):
 
 
 class CommentSerializer(serializers.ModelSerializer):
+    """Serialize comment content, author name, and creation timestamp."""
     author = serializers.CharField(source="author.fullname", read_only=True)
 
     class Meta:

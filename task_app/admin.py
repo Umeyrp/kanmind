@@ -1,10 +1,13 @@
+"""Django admin registration for tasks and comments."""
+
 from django.contrib import admin
 from .models import Task, Comment
 
 
-# Register your models here.
 @admin.register(Task)
 class TaskAdmin(admin.ModelAdmin):
+    """Configure task columns displayed in the admin list view."""
+
     list_display = (
         "id",
         "title",
@@ -20,4 +23,6 @@ class TaskAdmin(admin.ModelAdmin):
 
 @admin.register(Comment)
 class CommentAdmin(admin.ModelAdmin):
+    """Configure comment columns displayed in the admin list view."""
+
     list_display = ("id", "content", "author", "task", "created_at")

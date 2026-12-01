@@ -1,3 +1,5 @@
+"""HTTP endpoints for registration, login, and email lookup."""
+
 from rest_framework.generics import CreateAPIView
 from rest_framework.views import APIView
 from rest_framework.authtoken.models import Token
@@ -14,9 +16,12 @@ User = get_user_model()
 
 
 class LoginView(ObtainAuthToken):
+    """Authenticate a user and return their token and public profile data."""
+
     serializer_class = LoginSerializer
 
     def post(self, request, *args, **kwargs):
+        """Validate credentials and create a token when the user has none."""
         serializer = self.serializer_class(
             data=request.data, context={"request": request}
         )
@@ -34,10 +39,13 @@ class LoginView(ObtainAuthToken):
 
 
 class RegistrationView(CreateAPIView):
+    """Register a user account and return an authentication token."""
+
     serializer_class = RegistrationSerializer
     permission_classes = [AllowAny]
 
     def create(self, request, *args, **kwargs):
+        """Create a user after validation and return its tokenized profile."""
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
@@ -56,7 +64,10 @@ class RegistrationView(CreateAPIView):
 
 
 class EmailCheckView(APIView):
+    """Look up a user's public profile by a syntactically valid email address."""
+
     def get(self, request):
+        """Return matching user data or an appropriate validation response."""
         email = self.request.query_params.get("email")
 
         try:

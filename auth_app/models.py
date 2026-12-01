@@ -1,9 +1,14 @@
+"""Database models and managers for email-based authentication."""
+
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 
 
 class CustomUserManager(BaseUserManager):
+    """Create users whose unique login identifier is their email address."""
+
     def create_user(self, email, fullname, password=None, **extra_fields):
+        """Create and persist a regular user with a securely hashed password."""
         if not email:
             raise ValueError("Email is required")
         email = self.normalize_email(email)
@@ -13,6 +18,7 @@ class CustomUserManager(BaseUserManager):
         return user
 
     def create_superuser(self, email, fullname, password=None, **extra_fields):
+        """Create and persist a user with administrator privileges."""
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_active", True)
@@ -21,6 +27,7 @@ class CustomUserManager(BaseUserManager):
 
 
 class CustomUser(AbstractUser):
+    """Application user that uses email rather than a username to sign in."""
     username = None
     email = models.EmailField(unique=True)
     fullname = models.CharField(max_length=150)
@@ -31,4 +38,5 @@ class CustomUser(AbstractUser):
     objects = CustomUserManager()
 
     def __str__(self):
+        """Return the email address as the user representation."""
         return self.email

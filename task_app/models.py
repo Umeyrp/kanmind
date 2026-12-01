@@ -1,11 +1,13 @@
+"""Database models for board tasks and their comments."""
+
 from django.db import models
 from board_app.models import Board
 from django.conf import settings
 
-# Create your models here.
-
 
 class Task(models.Model):
+    """A work item assigned to a board and optionally to team members."""
+
     STATUS_CHOICES = [
         ("to-do", "To Do"),
         ("in-progress", "In Progress"),
@@ -42,14 +44,18 @@ class Task(models.Model):
     )
 
     def __str__(self):
+        """Return the task title for readable Django representations."""
         return self.title
 
 
 class Comment(models.Model):
+    """A timestamped message written by a user on a task."""
+
     content = models.TextField()
     task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="comments")
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
+        """Return the comment content for readable Django representations."""
         return self.content

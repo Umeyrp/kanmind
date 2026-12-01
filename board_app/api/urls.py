@@ -1,3 +1,5 @@
+"""URL patterns for board collection and detail endpoints."""
+
 from django.urls import path
 from .views import BoardListView, BoardDetailView
 

@@ -1,3 +1,5 @@
+"""Serializers that shape board list, detail, and update responses."""
+
 from rest_framework import serializers
 from board_app.models import Board
 from auth_app.api.serializers import UserShortSerializer
@@ -9,6 +11,7 @@ User = get_user_model()
 
 
 class BoardListSerializer(serializers.ModelSerializer):
+    """Serialize boards with aggregate counters for the board list endpoint."""
     member_count = serializers.IntegerField(read_only=True)
     ticket_count = serializers.IntegerField(read_only=True)
     tasks_to_do_count = serializers.IntegerField(read_only=True)
@@ -33,6 +36,7 @@ class BoardListSerializer(serializers.ModelSerializer):
 
 
 class BoardDetailSerializer(serializers.ModelSerializer):
+    """Serialize a board with its members and tasks for the detail endpoint."""
     owner_id = serializers.IntegerField(source="owner.pk", read_only=True)
     members = UserShortSerializer(many=True, read_only=True)
     tasks = TaskSerializer(many=True, read_only=True)
@@ -49,6 +53,7 @@ class BoardDetailSerializer(serializers.ModelSerializer):
 
 
 class BoardUpdateSerializer(serializers.ModelSerializer):
+    """Accept board title and membership updates while exposing user details."""
     owner_data = UserShortSerializer(source="owner", read_only=True)
     members_data = UserShortSerializer(source="members", many=True, read_only=True)
     members = serializers.PrimaryKeyRelatedField(

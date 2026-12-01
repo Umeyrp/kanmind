@@ -1,3 +1,5 @@
+"""HTTP endpoints for listing, creating, and maintaining boards."""
+
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from board_app.models import Board
 from .serializers import (
@@ -13,10 +15,13 @@ from .permissions import IsOwnerOrMember
 
 
 class BoardListView(ListCreateAPIView):
+    """List accessible boards or create a board owned by the current user."""
+
     serializer_class = BoardListSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
+        """Return boards the current user owns or belongs to with statistics."""
         user = self.request.user
 
         return (
@@ -35,6 +40,7 @@ class BoardListView(ListCreateAPIView):
         )
 
     def create(self, request, *args, **kwargs):
+        """Create a board and return it with its computed list statistics."""
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         board = serializer.save(owner=request.user)
@@ -55,10 +61,13 @@ class BoardListView(ListCreateAPIView):
 
 
 class BoardDetailView(RetrieveUpdateDestroyAPIView):
+    """Retrieve, update, or delete one board subject to membership rules."""
+
     queryset = Board.objects.all()
     permission_classes = [IsAuthenticated, IsOwnerOrMember]
 
     def get_serializer_class(self):
+        """Select the detailed read serializer or the write serializer by method."""
         if self.request.method == "GET":
             return BoardDetailSerializer
         return BoardUpdateSerializer

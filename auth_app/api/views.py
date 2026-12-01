@@ -7,7 +7,6 @@ from rest_framework import status
 from django.contrib.auth import get_user_model
 from rest_framework.authtoken.views import ObtainAuthToken
 from .serializers import RegistrationSerializer, LoginSerializer
-from auth_app.api.serializers import UserShortSerializer
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 
@@ -52,13 +51,12 @@ class RegistrationView(CreateAPIView):
                 "email": user.email,
                 "user_id": user.id,
             },
-            status=status.HTTP_201_CREATED,
+            status=201,
         )
 
 
 class EmailCheckView(APIView):
     def get(self, request):
-
         email = self.request.query_params.get("email")
 
         try:

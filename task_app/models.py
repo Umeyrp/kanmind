@@ -19,8 +19,8 @@ class Task(models.Model):
     ]
     title = models.CharField()
     description = models.TextField()
-    status = models.CharField(choices=STATUS_CHOICES, default="to-do")
-    priority = models.CharField(choices=PRIORITY_CHOICES, default="medium")
+    status = models.CharField(choices=STATUS_CHOICES)
+    priority = models.CharField(choices=PRIORITY_CHOICES)
     board = models.ForeignKey(Board, on_delete=models.CASCADE, related_name="tasks")
     assignee = models.ForeignKey(
         settings.AUTH_USER_MODEL,

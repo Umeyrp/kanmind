@@ -1,13 +1,12 @@
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from board_app.models import Board
-from task_app.models import Task
 from .serializers import (
     BoardListSerializer,
     BoardDetailSerializer,
     BoardUpdateSerializer,
 )
 from django.db.models import Count, Q
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 from rest_framework.response import Response
 from .permissions import IsOwnerOrMember

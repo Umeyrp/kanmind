@@ -55,13 +55,6 @@ class BoardUpdateSerializer(serializers.ModelSerializer):
         many=True, queryset=User.objects.all(), required=False, write_only=True
     )
 
-    # def to_internal_value(self, data):
-    #     for field in data:
-    #         if field not in self.fields:
-    #             raise serializers.ValidationError({field: "Unbekanntes Feld."})
-
-    #     return super().to_internal_value(data)
-
     class Meta:
         model = Board
         fields = [

@@ -120,20 +120,6 @@ class TaskUpdateSerializer(TaskSerializer):
     )
 
     def validate(self, data):
-        board = data.get("board")
-        assignee_id = data.get("assignee_id")
-        reviewer_id = data.get("reviewer_id")
-
-        is_member_of_board = (
-            board.members.filter(id=assignee_id)
-            or board.members.filter(id=reviewer_id).exists()
-        )
-        if not (is_member_of_board):
-            raise PermissionDenied({"Error": "Permission denied!!!!!!"})
-
-        return
-
-    def validate(self, data):
         board = self.instance.board
 
         for field in ("assignee", "reviewer"):

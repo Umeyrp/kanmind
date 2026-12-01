@@ -37,6 +37,9 @@ class Task(models.Model):
         related_name="review_tasks",
     )
     due_date = models.DateField(null=True, blank=True)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="owned_tasks"
+    )
 
     def __str__(self):
         return self.title

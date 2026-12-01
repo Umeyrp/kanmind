@@ -12,6 +12,7 @@ class TaskSerializer(serializers.ModelSerializer):
     assignee = UserShortSerializer(read_only=True)
     reviewer = UserShortSerializer(read_only=True)
     comments_count = serializers.SerializerMethodField()
+    owner = serializers.IntegerField(source="owner.pk")
 
     def get_comments_count(self, obj):
         return obj.comments.count()

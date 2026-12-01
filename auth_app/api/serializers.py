@@ -20,15 +20,13 @@ class RegistrationSerializer(serializers.ModelSerializer):
 
     def validate_email(self, value):
         if User.objects.filter(email__iexact=value).exists():
-            raise serializers.ValidationError(
-                "Diese E-Mail-Adresse wird bereits verwendet."
-            )
+            raise serializers.ValidationError("Email already exists.")
         return value
 
     def validate(self, data):
         if data["password"] != data["repeated_password"]:
             raise serializers.ValidationError(
-                {"repeated_password": "Die Passwörter stimmen nicht überein."}
+                {"repeated_password": "Password does not match."}
             )
         validate_password(data["password"])
         return data
@@ -38,7 +36,6 @@ class RegistrationSerializer(serializers.ModelSerializer):
         fullname = validated_data.pop("fullname")
 
         user = User(
-            username=validated_data["email"],
             email=validated_data["email"],
             fullname=fullname,
         )

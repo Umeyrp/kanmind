@@ -5,7 +5,6 @@ Kanmind Backend is a Django REST API for collaborative Kanban-style task managem
 ## Contents
 
 - [Quickstart](#quickstart)
-- [Environment Configuration](#environment-configuration)
 - [Usage](#usage)
 - [API Overview](#api-overview)
 - [Project Structure](#project-structure)

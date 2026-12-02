@@ -196,6 +196,7 @@ requirements.txt  Pinned Python dependencies
 - The development server and SQLite setup are suitable for local development, not production.
 - `db.sqlite3` is intentionally ignored by Git; each fresh setup should run migrations locally.
 - API responses use database IDs for memberships and task relationships.
+- Each developer needs their own `.env` file before starting the application.
 
 ## License
 

@@ -16,49 +16,112 @@ Kanmind Backend is a Django REST API for collaborative Kanban-style task managem
 ### Prerequisites
 
 - Python 3.12 or newer
-- `pip`
+- pip
 - Git (only when cloning the repository)
 
 The project uses Django 6.1, Django REST Framework, SQLite, and token authentication. SQLite is included with standard Python installations, so no separate database server is necessary for local development.
 
+### Windows
+
 1. Clone the repository and enter the project directory.
+
 2. Create a virtual environment:
 
-   ```powershell
-   py -m venv .venv
-   ```
+    ```powershell
+    python -m venv .venv
+    ```
 
-3. Activate it:
+3. Activate the virtual environment:
 
-   ```powershell
-   .\.venv\Scripts\Activate.ps1
-   ```
+    ```powershell
+    .\.venv\Scripts\Activate.ps1
+    ```
 
-   On macOS/Linux, use `source .venv/bin/activate`.
+4. Install the dependencies:
 
-4. Install the pinned dependencies:
-
-   ```powershell
-   pip install -r requirements.txt
-   ```
+    ```powershell
+    python -m pip install -r requirements.txt
+    ```
 
 5. Apply database migrations:
 
-   ```powershell
-   python manage.py migrate
-   ```
+    ```powershell
+    python manage.py migrate
+    ```
 
 6. Start the development server:
 
-   ```powershell
-   python manage.py runserver
-   ```
+    ```powershell
+    python manage.py runserver
+    ```
 
-7. Register a user by sending a `POST` request to `/api/auth/registration/` with `fullname`, `email`, `password`, and `repeated_password`. The response returns a token.
+### macOS
+
+1. Clone the repository and enter the project directory.
+
+2. Create a virtual environment:
+
+    ```bash
+    python3 -m venv .venv
+    ```
+
+3. Activate the virtual environment:
+
+    ```bash
+    source .venv/bin/activate
+    ```
+
+4. Install the dependencies:
+
+    ```bash
+    python3 -m pip install -r requirements.txt
+    ```
+
+5. Apply database migrations:
+
+    ```bash
+    python3 manage.py migrate
+    ```
+
+6. Start the development server:
+
+    ```bash
+    python3 manage.py runserver
+    ```
+
+### Authentication
+
+7. Register a user by sending a `POST` request to `/api/registration/` with `fullname`, `email`, `password`, and `repeated_password`. The response returns a token.
 
 8. Send that token on subsequent requests as `Authorization: Token <your-token>`.
 
 The API is now running locally. You can create a board with `POST /api/boards/` using a body such as `{"title": "My board", "members": []}`.
+
+## Environment Configuration
+
+This project uses `python-dotenv` to load environment variables from a local `.env` file.
+
+The `.env` file must be located in the project root, alongside `manage.py`.
+
+### Required variables
+
+Create a `.env` file with the following content:
+
+```env
+SECRET_KEY=your-django-secret-key
+DEBUG=True
+```
+
+- `SECRET_KEY`: Django's secret key used for cryptographic signing. Use your own secret key.
+- `DEBUG`: Enables or disables Django's debug mode. Set it to `True` for local development.
+
+### Important notes
+
+- The `.env` file is not included in the repository. Every developer must create their own local copy.
+- Never commit your `.env` file, secret key, passwords, or other sensitive configuration to Git.
+- Make sure `.env` is listed in `.gitignore`.
+- The project uses `python-dotenv` to load the variables automatically when Django starts.
+- Without a valid `SECRET_KEY`, the application cannot start correctly.
 
 ## Usage
 
@@ -99,20 +162,20 @@ Run `python manage.py createsuperuser` to create an administrator account for th
 
 ## API Overview
 
-| Area | Endpoint | Supported operations |
-| --- | --- | --- |
-| Authentication | `/api/auth/registration/` | `POST` register and receive a token |
-| Authentication | `/api/auth/login/` | `POST` log in and receive a token |
-| User lookup | `/api/email-check/?email=<email>` | `GET` validate and find a user by email |
-| Boards | `/api/boards/` | `GET` accessible boards; `POST` create a board |
-| Board detail | `/api/boards/<id>/` | `GET`, `PATCH`, `DELETE` |
-| Tasks | `/api/tasks/` | `POST` create a task |
-| Assigned tasks | `/api/tasks/assigned-to-me/` | `GET` tasks assigned to the current user |
-| Review tasks | `/api/tasks/reviewing/` | `GET` tasks the current user reviews |
-| Task detail | `/api/tasks/<id>/` | `PATCH`, `DELETE` |
-| Comments | `/api/tasks/<task-id>/comments/` | `GET`, `POST` |
-| Comment detail | `/api/tasks/<task-id>/comments/<id>/` | `DELETE` |
-| Django admin | `/admin/` | Django administration interface |
+| Area           | Endpoint                              | Supported operations                           |
+| -------------- | ------------------------------------- | ---------------------------------------------- |
+| Authentication | `/api/registration/`                  | `POST` register and receive a token            |
+| Authentication | `/api/login/`                         | `POST` log in and receive a token              |
+| User lookup    | `/api/email-check/?email=<email>`     | `GET` validate and find a user by email        |
+| Boards         | `/api/boards/`                        | `GET` accessible boards; `POST` create a board |
+| Board detail   | `/api/boards/<id>/`                   | `GET`, `PATCH`, `DELETE`                       |
+| Tasks          | `/api/tasks/`                         | `POST` create a task                           |
+| Assigned tasks | `/api/tasks/assigned-to-me/`          | `GET` tasks assigned to the current user       |
+| Review tasks   | `/api/tasks/reviewing/`               | `GET` tasks the current user reviews           |
+| Task detail    | `/api/tasks/<id>/`                    | `PATCH`, `DELETE`                              |
+| Comments       | `/api/tasks/<task-id>/comments/`      | `GET`, `POST`                                  |
+| Comment detail | `/api/tasks/<task-id>/comments/<id>/` | `DELETE`                                       |
+| Django admin   | `/admin/`                             | Django administration interface                |
 
 Replace `<id>` values with database IDs and `<email>` with a URL-encoded email address. Do not put authentication tokens in query parameters.
 

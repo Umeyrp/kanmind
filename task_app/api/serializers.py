@@ -5,13 +5,14 @@ from django.contrib.auth import get_user_model
 from board_app.api.serializers import UserShortSerializer
 from task_app.models import Task, Comment
 from board_app.models import Board
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, NotFound
 
 User = get_user_model()
 
 
 class TaskSerializer(serializers.ModelSerializer):
     """Provide the common read representation shared by task endpoints."""
+
     assignee = UserShortSerializer(read_only=True)
     reviewer = UserShortSerializer(read_only=True)
     comments_count = serializers.SerializerMethodField()
@@ -35,9 +36,18 @@ class TaskSerializer(serializers.ModelSerializer):
         ]
 
 
+class BoardField(serializers.PrimaryKeyRelatedField):
+    def to_internal_value(self, data):
+        try:
+            return super().to_internal_value(data)
+        except serializers.ValidationError:
+            raise NotFound("Board not found.")
+
+
 class TaskCreateSerializer(TaskSerializer):
     """Validate task creation against the selected board's membership."""
-    board = serializers.PrimaryKeyRelatedField(queryset=Board.objects.all())
+
+    board = BoardField(queryset=Board.objects.all())
     assignee_id = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(),
         source="assignee",
@@ -59,13 +69,13 @@ class TaskCreateSerializer(TaskSerializer):
         user = self.context["request"].user
 
         if not (self.is_board_member_or_owner(board, user)):
-            raise PermissionDenied({"Error": "Permission denied"})
+            raise PermissionDenied("Permission denied")
 
         for field in ("assignee", "reviewer"):
             person = data.get(field)
             if person and not (self.is_board_member_or_owner(board, person)):
                 raise PermissionDenied(
-                    {"Error": f"{field.capitalize()} must be a member or owner"}
+                    f"{field.capitalize()} must be a member or owner"
                 )
 
         return data
@@ -93,6 +103,7 @@ class TaskCreateSerializer(TaskSerializer):
 
 class TaskListSerializer(TaskSerializer):
     """Include the board identifier when serializing task list entries."""
+
     board = serializers.PrimaryKeyRelatedField(queryset=Board.objects.all())
 
     class Meta(TaskSerializer.Meta):
@@ -113,6 +124,7 @@ class TaskListSerializer(TaskSerializer):
 
 class TaskUpdateSerializer(TaskSerializer):
     """Validate permitted assignee and reviewer changes on an existing task."""
+
     assignee_id = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(),
         source="assignee",
@@ -136,7 +148,7 @@ class TaskUpdateSerializer(TaskSerializer):
             person = data.get(field)
             if person and not (self.is_board_member_or_owner(board, person)):
                 raise PermissionDenied(
-                    {"Error": f"{field.capitalize()} must be a member or owner"}
+                    f"{field.capitalize()} must be a member or owner"
                 )
 
         return data
@@ -163,6 +175,7 @@ class TaskUpdateSerializer(TaskSerializer):
 
 class CommentSerializer(serializers.ModelSerializer):
     """Serialize comment content, author name, and creation timestamp."""
+
     author = serializers.CharField(source="author.fullname", read_only=True)
 
     class Meta:

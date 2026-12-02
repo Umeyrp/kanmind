@@ -162,20 +162,20 @@ Run `python manage.py createsuperuser` to create an administrator account for th
 
 ## API Overview
 
-| Area           | Endpoint                              | Supported operations                           |
-| -------------- | ------------------------------------- | ---------------------------------------------- |
-| Authentication | `/api/registration/`                  | `POST` register and receive a token            |
-| Authentication | `/api/login/`                         | `POST` log in and receive a token              |
-| User lookup    | `/api/email-check/?email=<email>`     | `GET` validate and find a user by email        |
-| Boards         | `/api/boards/`                        | `GET` accessible boards; `POST` create a board |
-| Board detail   | `/api/boards/<id>/`                   | `GET`, `PATCH`, `DELETE`                       |
-| Tasks          | `/api/tasks/`                         | `POST` create a task                           |
-| Assigned tasks | `/api/tasks/assigned-to-me/`          | `GET` tasks assigned to the current user       |
-| Review tasks   | `/api/tasks/reviewing/`               | `GET` tasks the current user reviews           |
-| Task detail    | `/api/tasks/<id>/`                    | `PATCH`, `DELETE`                              |
-| Comments       | `/api/tasks/<task-id>/comments/`      | `GET`, `POST`                                  |
-| Comment detail | `/api/tasks/<task-id>/comments/<id>/` | `DELETE`                                       |
-| Django admin   | `/admin/`                             | Django administration interface                |
+| Area | Endpoint | Supported operations |
+| --- | --- | --- |
+| Authentication | `/api/registration/` | `POST` register and receive a token |
+| Authentication | `/api/login/` | `POST` log in and receive a token |
+| User lookup | `/api/email-check/?email=<email>` | `GET` validate and find a user by email |
+| Boards | `/api/boards/` | `GET` accessible boards; `POST` create a board |
+| Board detail | `/api/boards/<id>/` | `GET`, `PATCH`, `DELETE` |
+| Tasks | `/api/tasks/` | `POST` create a task |
+| Assigned tasks | `/api/tasks/assigned-to-me/` | `GET` tasks assigned to the current user |
+| Review tasks | `/api/tasks/reviewing/` | `GET` tasks the current user reviews |
+| Task detail | `/api/tasks/<id>/` | `PATCH`, `DELETE` |
+| Comments | `/api/tasks/<task-id>/comments/` | `GET`, `POST` |
+| Comment detail | `/api/tasks/<task-id>/comments/<id>/` | `DELETE` |
+| Django admin | `/admin/` | Django administration interface |
 
 Replace `<id>` values with database IDs and `<email>` with a URL-encoded email address. Do not put authentication tokens in query parameters.
 

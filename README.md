@@ -54,7 +54,7 @@ The project uses Django 6.1, Django REST Framework, SQLite, and token authentica
    python manage.py runserver
    ```
 
-7. Register a user by sending a `POST` request to `/api/auth/registration/` with `fullname`, `email`, `password`, and `repeated_password`. The response returns a token.
+7. Register a user by sending a `POST` request to `/api/registration/` with `fullname`, `email`, `password`, and `repeated_password`. The response returns a token.
 
 8. Send that token on subsequent requests as `Authorization: Token <your-token>`.
 
@@ -101,8 +101,8 @@ Run `python manage.py createsuperuser` to create an administrator account for th
 
 | Area | Endpoint | Supported operations |
 | --- | --- | --- |
-| Authentication | `/api/auth/registration/` | `POST` register and receive a token |
-| Authentication | `/api/auth/login/` | `POST` log in and receive a token |
+| Authentication | `/api/registration/` | `POST` register and receive a token |
+| Authentication | `/api/login/` | `POST` log in and receive a token |
 | User lookup | `/api/email-check/?email=<email>` | `GET` validate and find a user by email |
 | Boards | `/api/boards/` | `GET` accessible boards; `POST` create a board |
 | Board detail | `/api/boards/<id>/` | `GET`, `PATCH`, `DELETE` |
